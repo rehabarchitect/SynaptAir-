@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rehab Architect — Reimagining Respiratory Rehabilitation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@200;300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050a12;
+    --bg2: #080f1a;
+    --surface: rgba(10,20,40,0.7);
+    --glass: rgba(0,180,255,0.05);
+    --border: rgba(0,180,255,0.12);
+    --border2: rgba(0,180,255,0.25);
+    --cyan: #00c8ff;
+    --cyan2: #00f0e0;
+    --cyan3: rgba(0,200,255,0.15);
+    --text: #e8f4ff;
+    --text2: #8ab4cc;
+    --text3: #4a6a80;
+    --accent: #00f0e0;
+    --glow: 0 0 40px rgba(0,200,255,0.25);
+    --glow2: 0 0 80px rgba(0,200,255,0.12);
+    --font-display: 'Cormorant Garamond', serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--cyan3); border-radius: 2px; }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 20px 40px;
+    display: flex; justify-content: space-between; align-items: center;
+    background: linear-gradient(180deg, rgba(5,10,18,0.95) 0%, transparent 100%);
+    backdrop-filter: blur(12px);
+  }
+
+  .nav-brand {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    letter-spacing: 0.15em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    font-weight: 300;
+  }
+
+  .nav-links {
+    display: flex; gap: 32px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--text2);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--cyan); }
+
+  /* CANVAS BG */
+  #bg-canvas {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0; pointer-events: none;
+    opacity: 0.6;
+  }
+
+  /* SECTIONS */
+  section {
+    position: relative; z-index: 1;
+    padding: 120px 0;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    padding: 0 40px;
+    animation: fadeUp 1.2s ease forwards;
+  }
+
+  .hero-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    opacity: 0;
+    animation: fadeIn 1s 0.5s ease forwards;
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 7vw, 7rem);
+    font-weight: 300;
+    line-height: 1.05;
+    color: var(--text);
+    margin-bottom: 28px;
+    letter-spacing: -0.02em;
+    opacity: 0;
+    animation: fadeUp 1s 0.7s ease forwards;
+  }
+
+  .hero-title em {
+    font-style: italic;
+    color: var(--cyan);
+  }
+
+  .hero-sub {
+    font-size: 1.05rem;
+    color: var(--text2);
+    max-width: 580px;
+    margin: 0 auto 48px;
+    font-weight: 300;
+    line-height: 1.8;
+    opacity: 0;
+    animation: fadeUp 1s 0.9s ease forwards;
+  }
+
+  .hero-btns {
+    display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;
+    opacity: 0;
+    animation: fadeUp 1s 1.1s ease forwards;
+  }
+
+  .btn-primary {
+    padding: 14px 36px;
+    background: linear-gradient(135deg, var(--cyan), var(--cyan2));
+    color: #050a12;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: none; border-radius: 2px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s;
+    font-weight: 700;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 40px rgba(0,200,255,0.5);
+  }
+
+  .btn-ghost {
+    padding: 14px 36px;
+    background: transparent;
+    color: var(--cyan);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: 1px solid var(--border2);
+    border-radius: 2px;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s;
+  }
+
+  .btn-ghost:hover {
+    background: var(--glass);
+    border-color: var(--cyan);
+    box-shadow: var(--glow);
+  }
+
+  /* BREATHING VISUALIZER */
+  #breath-canvas {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    height: 200px; z-index: 1; pointer-events: none;
+    opacity: 0.7;
+  }
+
+  .hero-scroll {
+    position: absolute; bottom: 40px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    color: var(--text3);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadeIn 1s 2s ease forwards;
+  }
+
+  .scroll-line {
+    width: 1px; height: 40px;
+    background: linear-gradient(180deg, var(--cyan), transparent);
+    animation: scrollPulse 2s infinite;
+  }
+
+  /* SECTION LABELS */
+  .section-label {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+
+  .section-label::before {
+    content: '';
+    width: 32px; height: 1px;
+    background: var(--cyan);
+    display: inline-block;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 4vw, 3.8rem);
+    font-weight: 300;
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 20px;
+    letter-spacing: -0.01em;
+  }
+
+  .section-sub {
+    font-size: 1rem;
+    color: var(--text2);
+    max-width: 560px;
+    font-weight: 300;
+    line-height: 1.8;
+    margin-bottom: 60px;
+  }
+
+  /* GLASS CARD */
+  .glass-card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 36px;
+    backdrop-filter: blur(20px);
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .glass-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .glass-card:hover {
+    border-color: var(--border2);
+    background: rgba(0,180,255,0.08);
+    transform: translateY(-4px);
+    box-shadow: var(--glow2);
+  }
+
+  .glass-card:hover::before { opacity: 1; }
+
+  /* PROBLEM SECTION */
+  #problem { background: transparent; }
+
+  .problem-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+    margin-top: 60px;
+  }
+
+  .problem-card {
+    padding: 40px 36px;
+  }
+
+  .problem-icon {
+    width: 48px; height: 48px;
+    margin-bottom: 24px;
+    position: relative;
+  }
+
+  .problem-icon svg {
+    width: 100%; height: 100%;
+    stroke: var(--cyan);
+    fill: none;
+    stroke-width: 1.5;
+  }
+
+  .problem-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 400;
+    color: var(--text);
+    margin-bottom: 12px;
+    line-height: 1.2;
+  }
+
+  .problem-card p {
+    font-size: 0.9rem;
+    color: var(--text2);
+    line-height: 1.8;
+    font-weight: 300;
+  }
+
+  .problem-number {
+    position: absolute; top: -8px; right: -8px;
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--cyan);
+    opacity: 0.5;
+  }
+
+  /* LUNG ANIMATION */
+  .lung-anim {
+    display: flex; justify-content: center;
+    margin: 60px 0;
+    position: relative;
+  }
+
+  #lung-svg {
+    width: 300px; height: 200px;
+  }
+
+  /* BIOFEEDBACK SECTION */
+  #biofeedback { background: transparent; }
+
+  .biofeed-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+
+  @media (max-width: 768px) {
+    .biofeed-inner { grid-template-columns: 1fr; }
+    nav { padding: 16px 20px; }
+    .nav-links { display: none; }
+    .container { padding: 0 20px; }
+    .hero-content { padding: 0 20px; }
+    .hero-title { font-size: 2.5rem; }
+  }
+
+  .breath-interact {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 48px 40px;
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+
+  .breath-interact.active {
+    border-color: var(--cyan);
+    box-shadow: var(--glow);
+  }
+
+  .breath-circle-outer {
+    width: 180px; height: 180px;
+    border-radius: 50%;
+    border: 1px solid var(--border2);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 32px;
+    position: relative;
+    transition: all 0.8s cubic-bezier(0.25,0.46,0.45,0.94);
+  }
+
+  .breath-circle-mid {
+    width: 130px; height: 130px;
+    border-radius: 50%;
+    border: 1px solid var(--cyan3);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.8s cubic-bezier(0.25,0.46,0.45,0.94);
+  }
+
+  .breath-circle-inner {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,200,255,0.4) 0%, rgba(0,200,255,0.05) 100%);
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.8s cubic-bezier(0.25,0.46,0.45,0.94);
+  }
+
+  .breath-label {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    transition: all 0.3s;
+  }
+
+  .breath-hint {
+    font-size: 0.85rem;
+    color: var(--text3);
+    font-weight: 300;
+    margin-bottom: 32px;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 24px;
+  }
+
+  .metric-box {
+    background: rgba(0,200,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    padding: 16px;
+    text-align: left;
+  }
+
+  .metric-label {
+    font-family: var(--font-mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    color: var(--text3);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .metric-value {
+    font-family: var(--font-mono);
+    font-size: 1.4rem;
+    color: var(--cyan);
+    font-weight: 700;
+  }
+
+  .metric-bar {
+    height: 2px;
+    background: var(--border);
+    border-radius: 1px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+
+  .metric-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan), var(--cyan2));
+    border-radius: 1px;
+    transition: width 0.8s ease;
+  }
+
+  .disclaimer {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--text3);
+    margin-top: 24px;
+    line-height: 1.6;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+  }
+
+  /* WAVEFORM */
+  #wave-canvas {
+    width: 100%; height: 80px;
+    margin-top: 24px;
+  }
+
+  /* PHILOSOPHY */
+  #philosophy { background: transparent; }
+
+  .philosophy-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+    margin-top: 60px;
+  }
+
+  .phil-card {
+    padding: 40px 32px;
+    position: relative;
+  }
+
+  .phil-num {
+    font-family: var(--font-display);
+    font-size: 5rem;
+    font-weight: 300;
+    color: var(--cyan);
+    opacity: 0.08;
+    line-height: 1;
+    margin-bottom: -20px;
+    font-style: italic;
+  }
+
+  .phil-card h3 {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    font-weight: 400;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .phil-card p {
+    font-size: 0.88rem;
+    color: var(--text2);
+    line-height: 1.8;
+    font-weight: 300;
+  }
+
+  /* ECOSYSTEM */
+  #ecosystem { background: transparent; }
+
+  #network-canvas {
+    width: 100%;
+    height: 500px;
+    display: block;
+    margin-top: 60px;
+    cursor: crosshair;
+  }
+
+  /* TIMELINE */
+  #timeline-section { background: transparent; }
+
+  .timeline-track {
+    position: relative;
+    margin-top: 60px;
+    overflow-x: auto;
+    padding-bottom: 20px;
+  }
+
+  .timeline-line {
+    display: flex;
+    gap: 0;
+    min-width: 900px;
+    position: relative;
+  }
+
+  .timeline-line::before {
+    content: '';
+    position: absolute;
+    top: 24px; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  }
+
+  .timeline-item {
+    flex: 1;
+    padding-top: 60px;
+    padding-right: 20px;
+    position: relative;
+  }
+
+  .timeline-dot {
+    position: absolute;
+    top: 18px; left: 0;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--cyan);
+    transition: all 0.3s;
+  }
+
+  .timeline-item:hover .timeline-dot {
+    background: var(--cyan);
+    box-shadow: 0 0 20px rgba(0,200,255,0.6);
+  }
+
+  .timeline-year {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--cyan);
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+
+  .timeline-title {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .timeline-desc {
+    font-size: 0.82rem;
+    color: var(--text2);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* GLOBAL */
+  #global-section { background: transparent; }
+
+  .global-inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    margin-top: 60px;
+  }
+
+  @media (max-width: 768px) {
+    .global-inner { grid-template-columns: 1fr; gap: 40px; }
+  }
+
+  #world-canvas {
+    width: 100%;
+    height: 320px;
+    border-radius: 4px;
+    border: 1px solid var(--border);
+  }
+
+  .stat-items {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .stat-item {
+    border-left: 2px solid var(--cyan3);
+    padding-left: 24px;
+    transition: border-color 0.3s;
+  }
+
+  .stat-item:hover { border-left-color: var(--cyan); }
+
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 2.8rem;
+    font-weight: 300;
+    color: var(--cyan);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .stat-desc {
+    font-size: 0.88rem;
+    color: var(--text2);
+    font-weight: 300;
+  }
+
+  /* CINEMATIC */
+  #cinematic {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  #cin-canvas {
+    position: absolute; inset: 0;
+    pointer-events: none;
+  }
+
+  .cin-content {
+    position: relative; z-index: 2;
+    padding: 0 40px;
+  }
+
+  .cin-quote {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 5vw, 4.5rem);
+    font-weight: 300;
+    line-height: 1.2;
+    color: var(--text);
+    max-width: 800px;
+    margin: 0 auto 40px;
+    letter-spacing: -0.02em;
+    font-style: italic;
+  }
+
+  .cin-quote span { color: var(--cyan); }
+
+  .cin-sub {
+    font-size: 1rem;
+    color: var(--text2);
+    max-width: 500px;
+    margin: 0 auto 48px;
+    font-weight: 300;
+    line-height: 1.8;
+  }
+
+  .cin-brand {
+    font-family: var(--font-mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: var(--text3);
+    text-transform: uppercase;
+    margin-top: 60px;
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 40px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative; z-index: 1;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .footer-brand {
+    font-family: var(--font-display);
+    font-size: 1rem;
+    color: var(--cyan);
+    font-weight: 300;
+    letter-spacing: 0.1em;
+  }
+
+  .footer-note {
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    color: var(--text3);
+    letter-spacing: 0.1em;
+    text-align: right;
+  }
+
+  /* DIVIDER */
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border2), transparent);
+    margin: 0;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(1.2); }
+  }
+
+  @keyframes pulse-ring {
+    0% { transform: scale(1); opacity: 0.6; }
+    100% { transform: scale(1.4); opacity: 0; }
+  }
+
+  /* INTERSECTION OBSERVER REVEALS */
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+  .reveal-delay-5 { transition-delay: 0.5s; }
+
+  /* THORACIC EXPAND RING */
+  .thoracic-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid var(--cyan);
+    pointer-events: none;
+    opacity: 0;
+  }
+
+  /* Glitch flicker on load */
+  @keyframes glitch {
+    0% { clip-path: inset(80% 0 0 0); transform: translate(-2px); }
+    10% { clip-path: inset(10% 0 85% 0); transform: translate(2px); }
+    20% { clip-path: inset(80% 0 0 0); transform: translate(-2px); }
+    30% { clip-path: inset(0); transform: translate(0); }
+    100% { clip-path: inset(0); transform: translate(0); }
+  }
+</style>
+</head>
+<body>
+
+<!-- BACKGROUND PARTICLE CANVAS -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">Rehab Architect</div>
+  <ul class="nav-links">
+    <li><a href="#problem">The Problem</a></li>
+    <li><a href="#biofeedback">Experience</a></li>
+    <li><a href="#ecosystem">Ecosystem</a></li>
+    <li><a href="#cinematic">Vision</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <canvas id="breath-canvas"></canvas>
+  <div class="hero-content">
+    <div class="hero-eyebrow">Rehab Architect · Rehabilitation Innovation Ecosystem</div>
+    <h1 class="hero-title">Reimagining<br><em>Respiratory</em><br>Rehabilitation</h1>
+    <p class="hero-sub">From ICU recovery to human performance — rehabilitation technology should guide, adapt, and empower.</p>
+    <div class="hero-btns">
+      <a href="#biofeedback" class="btn-primary">Explore the Experience</a>
+      <a href="#ecosystem" class="btn-ghost">Future of Rehabilitation</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- THE CLINICAL PROBLEM -->
+<section id="problem">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">The Clinical Reality</div>
+      <h2 class="section-title">When Breathing<br>Becomes the Challenge</h2>
+      <p class="section-sub">Critical care rehabilitation confronts invisible barriers — where the urgency of recovery meets the complexity of human physiology.</p>
+    </div>
+
+    <!-- Lung animation -->
+    <div class="lung-anim reveal">
+      <svg id="lung-svg" viewBox="0 0 300 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Trachea -->
+        <line id="trachea" x1="150" y1="10" x2="150" y2="60" stroke="#00c8ff" stroke-width="2" stroke-linecap="round"/>
+        <!-- Left bronchus -->
+        <path id="bronch-l" d="M150 60 Q110 75 90 90" stroke="#00c8ff" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <!-- Right bronchus -->
+        <path id="bronch-r" d="M150 60 Q190 75 210 90" stroke="#00c8ff" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <!-- Left lung outline -->
+        <path id="lung-l" d="M90 90 Q50 100 45 130 Q40 160 70 175 Q95 185 110 165 Q120 145 115 120 Q112 105 100 95 Z"
+              stroke="#00c8ff" stroke-width="1.5" fill="rgba(0,200,255,0.06)" stroke-linecap="round"/>
+        <!-- Right lung outline -->
+        <path id="lung-r" d="M210 90 Q250 100 255 130 Q260 160 230 175 Q205 185 190 165 Q180 145 185 120 Q188 105 200 95 Z"
+              stroke="#00c8ff" stroke-width="1.5" fill="rgba(0,200,255,0.06)" stroke-linecap="round"/>
+        <!-- Internal alveoli circles -->
+        <circle cx="75" cy="135" r="12" stroke="#00c8ff" stroke-width="0.8" fill="none" opacity="0.3"/>
+        <circle cx="92" cy="152" r="9" stroke="#00c8ff" stroke-width="0.8" fill="none" opacity="0.3"/>
+        <circle cx="75" cy="155" r="7" stroke="#00c8ff" stroke-width="0.8" fill="none" opacity="0.3"/>
+        <circle cx="225" cy="135" r="12" stroke="#00c8ff" stroke-width="0.8" fill="none" opacity="0.3"/>
+        <circle cx="208" cy="152" r="9" stroke="#00c8ff" stroke-width="0.8" fill="none" opacity="0.3"/>
+        <circle cx="225" cy="155" r="7" stroke="#00c8ff" stroke-width="0.8" fill="none" opacity="0.3"/>
+        <!-- Diaphragm -->
+        <path d="M45 175 Q150 200 255 175" stroke="#00c8ff" stroke-width="1" stroke-dasharray="4 4" fill="none" opacity="0.4"/>
+      </svg>
+    </div>
+
+    <div class="problem-grid">
+      <div class="glass-card problem-card reveal reveal-delay-1">
+        <div class="problem-icon">
+          <div class="problem-number">01</div>
+          <svg viewBox="0 0 48 48"><path d="M24 4 C16 4 8 12 8 22 Q8 36 24 44 Q40 36 40 22 C40 12 32 4 24 4Z"/><line x1="24" y1="16" x2="24" y2="28"/><line x1="24" y1="32" x2="24" y2="34"/></svg>
+        </div>
+        <h3>Prolonged Ventilator Dependence</h3>
+        <p>Weaning from mechanical ventilation can consume nearly half the total intubation period — a physiological bottleneck that challenges both patients and care systems. Respiratory muscle deconditioning compounds every day.</p>
+      </div>
+
+      <div class="glass-card problem-card reveal reveal-delay-2">
+        <div class="problem-icon">
+          <div class="problem-number">02</div>
+          <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="14"/><path d="M24 10 Q30 20 24 24 Q18 28 24 38"/><path d="M14 18 Q22 22 24 24 Q26 26 34 30"/></svg>
+        </div>
+        <h3>Respiratory Muscle Weakness</h3>
+        <p>Critical illness strips away respiratory reserve. Without targeted biofeedback, patients lose the proprioceptive awareness needed to recruit diaphragmatic breathing patterns — the foundation of successful recovery.</p>
+      </div>
+
+      <div class="glass-card problem-card reveal reveal-delay-3">
+        <div class="problem-icon">
+          <div class="problem-number">03</div>
+          <svg viewBox="0 0 48 48"><rect x="8" y="14" width="32" height="20" rx="3"/><path d="M16 22 L20 26 L28 18"/><circle cx="36" cy="10" r="4"/></svg>
+        </div>
+        <h3>Limitations of Traditional Devices</h3>
+        <p>Conventional incentive spirometry requires mouth engagement — incompatible with intubated patients. Existing approaches risk circuit contamination, temporary airflow interruption, and inadequate feedback for impaired cognition.</p>
+      </div>
+
+      <div class="glass-card problem-card reveal reveal-delay-4">
+        <div class="problem-icon">
+          <div class="problem-number">04</div>
+          <svg viewBox="0 0 48 48"><path d="M8 24 Q16 16 24 24 Q32 32 40 24"/><circle cx="8" cy="24" r="3" fill="#00c8ff" opacity="0.6"/><circle cx="40" cy="24" r="3" fill="#00c8ff" opacity="0.6"/><line x1="24" y1="8" x2="24" y2="16"/><line x1="24" y1="32" x2="24" y2="40"/></svg>
+        </div>
+        <h3>Patient Engagement Challenges</h3>
+        <p>Sedation, altered consciousness, and ICU delirium fundamentally compromise a patient's ability to understand and execute breathing exercises. Multi-modal biofeedback bridges the gap where verbal instruction fails.</p>
+      </div>
+
+      <div class="glass-card problem-card reveal reveal-delay-5">
+        <div class="problem-icon">
+          <div class="problem-number">05</div>
+          <svg viewBox="0 0 48 48"><circle cx="24" cy="16" r="8"/><path d="M12 40 Q12 30 24 30 Q36 30 36 40"/><line x1="28" y1="20" x2="40" y2="12"/><line x1="36" y1="8" x2="44" y2="16"/></svg>
+        </div>
+        <h3>ICU Rehabilitation Burden</h3>
+        <p>Physical therapists average only 30 minutes per session — a fraction of the continuous training potential. Devices that empower independent, monitored practice multiply therapeutic hours and reduce institutional workload.</p>
+      </div>
+
+      <div class="glass-card problem-card reveal reveal-delay-1">
+        <div class="problem-icon">
+          <div class="problem-number">06</div>
+          <svg viewBox="0 0 48 48"><path d="M4 24 Q12 8 24 8 Q36 8 44 24 Q36 40 24 40 Q12 40 4 24Z"/><circle cx="24" cy="24" r="6"/><line x1="24" y1="8" x2="24" y2="18"/><line x1="24" y1="30" x2="24" y2="40"/></svg>
+        </div>
+        <h3>Infection Control Complexity</h3>
+        <p>Aerosol-generating procedures demand strict PPE protocols that limit therapy duration. A wearable thoracic biofeedback approach circumvents oral interfaces entirely — enabling rehabilitation without the respiratory circuit risk.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- BIOFEEDBACK EXPERIENCE -->
+<section id="biofeedback">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Interactive Experience</div>
+      <h2 class="section-title">Feel the Feedback</h2>
+      <p class="section-sub">Press and hold to simulate the biofeedback loop — a conceptual demonstration of chest expansion monitoring in real-time.</p>
+    </div>
+
+    <div class="biofeed-inner">
+      <!-- LEFT: Interactive -->
+      <div class="reveal">
+        <div class="breath-interact glass-card" id="breath-btn">
+          <p class="breath-hint">Press & hold to inhale</p>
+          <div class="breath-circle-outer" id="circle-outer">
+            <div class="breath-circle-mid" id="circle-mid">
+              <div class="breath-circle-inner" id="circle-inner">
+                <div class="breath-label" id="breath-state">READY</div>
+              </div>
+            </div>
+          </div>
+          <canvas id="wave-canvas"></canvas>
+          <div class="disclaimer">
+            Conceptual rehabilitation interaction only. Not intended for diagnosis or medical treatment.
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Metrics -->
+      <div class="reveal reveal-delay-2">
+        <div style="margin-bottom: 32px;">
+          <div class="section-label">Conceptual Metrics</div>
+          <h3 style="font-family: var(--font-display); font-size: 2rem; font-weight: 300; margin-bottom: 12px; color: var(--text);">Real-Time<br>Respiratory Insight</h3>
+          <p style="font-size: 0.88rem; color: var(--text2); font-weight: 300; line-height: 1.8;">The future of respiratory rehabilitation is visible, responsive, and adaptive — translating invisible chest mechanics into actionable biofeedback the patient can see, hear, and feel.</p>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <div class="metric-label">Breathing Consistency</div>
+            <div class="metric-value" id="m-consistency">—</div>
+            <div class="metric-bar"><div class="metric-fill" id="bar-consistency" style="width: 0%"></div></div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Expansion Quality</div>
+            <div class="metric-value" id="m-expansion">—</div>
+            <div class="metric-bar"><div class="metric-fill" id="bar-expansion" style="width: 0%"></div></div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Rhythm Stability</div>
+            <div class="metric-value" id="m-rhythm">—</div>
+            <div class="metric-bar"><div class="metric-fill" id="bar-rhythm" style="width: 0%"></div></div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label">Session Flow</div>
+            <div class="metric-value" id="m-flow">—</div>
+            <div class="metric-bar"><div class="metric-fill" id="bar-flow" style="width: 0%"></div></div>
+          </div>
+        </div>
+
+        <div style="margin-top: 32px; padding: 24px; border: 1px solid var(--border); border-radius: 3px;">
+          <div class="section-label" style="margin-bottom: 12px;">Clinical Insight</div>
+          <p style="font-size: 0.85rem; color: var(--text2); font-weight: 300; line-height: 1.8;">Multi-modal biofeedback — visual, auditory, and tactile — enables patients with sensory impairments to participate actively in their own recovery. Visual LED cues serve those with hearing loss; auditory feedback guides those with limited vision.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PHILOSOPHY -->
+<section id="philosophy">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Rehabilitation Philosophy</div>
+      <h2 class="section-title">Principles of<br><em style="font-style:italic; color: var(--cyan)">Human-Centered</em> Recovery</h2>
+      <p class="section-sub">The architecture of modern rehabilitation extends far beyond the hospital ward — into homes, communities, and the daily rhythm of human life.</p>
+    </div>
+
+    <div class="philosophy-cards">
+      <div class="glass-card phil-card reveal reveal-delay-1">
+        <div class="phil-num">01</div>
+        <h3>Empowerment Through Biofeedback</h3>
+        <p>When patients can see, hear, and feel the quality of their own breathing, they become active participants in recovery rather than passive recipients of care. Biofeedback transforms therapy from prescription into dialogue.</p>
+      </div>
+      <div class="glass-card phil-card reveal reveal-delay-2">
+        <div class="phil-num">02</div>
+        <h3>Wearable Rehabilitation Technology</h3>
+        <p>The future of rehabilitation is portable, continuous, and woven into daily existence. Devices that accompany patients beyond the clinic window extend therapeutic potential to every waking hour.</p>
+      </div>
+      <div class="glass-card phil-card reveal reveal-delay-3">
+        <div class="phil-num">03</div>
+        <h3>Rehabilitation Beyond Hospital Walls</h3>
+        <p>Aging societies and shrinking healthcare workforces demand rehabilitation systems that can function independently. Technology enables expert-quality rehabilitation to follow patients home — and beyond.</p>
+      </div>
+      <div class="glass-card phil-card reveal reveal-delay-4">
+        <div class="phil-num">04</div>
+        <h3>Tele-Rehabilitation & Connected Care</h3>
+        <p>Remote monitoring transforms isolated recovery into supervised continuity of care. Data transmitted in real time allows therapists to adjust programs without geographic constraint — expanding access to precision rehabilitation.</p>
+      </div>
+      <div class="glass-card phil-card reveal reveal-delay-5">
+        <div class="phil-num">05</div>
+        <h3>Patient Autonomy</h3>
+        <p>Rehabilitation outcomes are amplified when patients exercise agency over their own recovery rhythms. Devices that empower self-directed practice — with appropriate clinical guardrails — cultivate the intrinsic motivation that drives long-term health.</p>
+      </div>
+      <div class="glass-card phil-card reveal reveal-delay-1">
+        <div class="phil-num">06</div>
+        <h3>Rehabilitation as Continuous Adaptation</h3>
+        <p>Optimal recovery is not a linear path but an adaptive system — responsive to daily fluctuation, setback, and progress. Technology that senses, learns, and adjusts mirrors the dynamic intelligence of the human body itself.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ECOSYSTEM -->
+<section id="ecosystem">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">The Ecosystem</div>
+      <h2 class="section-title">A Network of<br>Rehabilitation Intelligence</h2>
+      <p class="section-sub">Rehab Architect exists at the convergence of rehabilitation science, engineering, and human experience — a living ecosystem of connected clinical innovation.</p>
+    </div>
+  </div>
+  <canvas id="network-canvas"></canvas>
+</section>
+
+<div class="divider"></div>
+
+<!-- TIMELINE -->
+<section id="timeline-section">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Research & Innovation</div>
+      <h2 class="section-title">The Journey of<br>Clinical Discovery</h2>
+      <p class="section-sub">From a moment of clinical observation to an emerging rehabilitation technology — the path of innovation follows the patient's need.</p>
+    </div>
+
+    <div class="timeline-track reveal">
+      <div class="timeline-line">
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">Phase I</div>
+          <div class="timeline-title">Clinical Observation</div>
+          <div class="timeline-desc">At the bedside of critically ill patients, the gap between what breathing rehabilitation could achieve and what existing tools allowed became undeniable.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">Phase II</div>
+          <div class="timeline-title">Unmet Need Identified</div>
+          <div class="timeline-desc">No device existed that could provide real-time thoracic biofeedback to intubated patients without interrupting ventilatory support or breaching sterile circuits.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">Phase III</div>
+          <div class="timeline-title">Prototype Ideation</div>
+          <div class="timeline-desc">Physical therapists and biomedical engineers collaborated to conceptualize a wearable chest strap capable of sensing, quantifying, and displaying thoracic expansion in real time.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">Phase IV</div>
+          <div class="timeline-title">Interdisciplinary Development</div>
+          <div class="timeline-desc">Clinicians, engineers, and research teams refined the device through iterative testing — balancing signal precision, patient comfort, and infection control requirements.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">Phase V</div>
+          <div class="timeline-title">Early Validation</div>
+          <div class="timeline-desc">Pilot studies demonstrated statistically significant improvements in chest expansion and breathing pattern quality — safety confirmed across post-surgical and intubated populations.</div>
+        </div>
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-year">Future</div>
+          <div class="timeline-title">Expansion Vision</div>
+          <div class="timeline-desc">AI-assisted coaching, tele-rehabilitation integration, and expansion into neurological, geriatric, and sport performance rehabilitation — the ecosystem grows with every patient served.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- GLOBAL -->
+<section id="global-section">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Global Context</div>
+      <h2 class="section-title">The Rehabilitation<br>Century Begins</h2>
+    </div>
+
+    <div class="global-inner">
+      <canvas id="world-canvas"></canvas>
+
+      <div class="stat-items">
+        <div class="stat-item reveal reveal-delay-1">
+          <div class="stat-num">2.4B</div>
+          <div class="stat-desc">People globally living with a health condition that could benefit from rehabilitation services — a number that grows as populations age and survive more complex illnesses.</div>
+        </div>
+        <div class="stat-item reveal reveal-delay-2">
+          <div class="stat-num">50%</div>
+          <div class="stat-desc">Of ventilator time may be consumed by the weaning process — representing both a clinical challenge and an innovation opportunity for respiratory rehabilitation technology.</div>
+        </div>
+        <div class="stat-item reveal reveal-delay-3">
+          <div class="stat-num">6.71%</div>
+          <div class="stat-desc">Projected annual growth rate for the global medical device industry — driven by aging societies, expanding healthcare access, and the evolution of wearable health technology.</div>
+        </div>
+        <div class="stat-item reveal reveal-delay-4">
+          <div class="stat-num">∞</div>
+          <div class="stat-desc">Potential for rehabilitation technology to reach patients across geographic, economic, and systemic barriers — when designed with portability, affordability, and clinical clarity at its core.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CINEMATIC -->
+<section id="cinematic">
+  <canvas id="cin-canvas"></canvas>
+  <div class="cin-content">
+    <div class="reveal">
+      <div class="section-label" style="justify-content: center;">The Vision</div>
+    </div>
+    <div class="cin-quote reveal reveal-delay-1">
+      "Rehabilitation is not only <span>recovery.</span><br>It is human capability engineering."
+    </div>
+    <p class="cin-sub reveal reveal-delay-2">
+      Rehab Architect explores the future intersection of rehabilitation science, human performance, and technology — where every breath is a data point, and every patient is the architect of their own return.
+    </p>
+    <div class="reveal reveal-delay-3">
+      <a href="#biofeedback" class="btn-primary">Begin the Experience</a>
+    </div>
+    <div class="cin-brand reveal reveal-delay-4">
+      Rehab Architect · Clinical Rehabilitation & Medical Technology
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">Rehab Architect</div>
+  <div class="footer-note">
+    A rehabilitation innovation ecosystem<br>
+    Rehabilitation Science · Human Performance · Medical Technology
+  </div>
+</footer>
+
+<script>
+// =============================================
+// BACKGROUND PARTICLE SYSTEM
+// =============================================
+const bgCanvas = document.getElementById('bg-canvas');
+const bgCtx = bgCanvas.getContext('2d');
+
+function resizeBg() {
+  bgCanvas.width = window.innerWidth;
+  bgCanvas.height = window.innerHeight;
+}
+resizeBg();
+window.addEventListener('resize', resizeBg);
+
+const particles = Array.from({length: 80}, () => ({
+  x: Math.random() * window.innerWidth,
+  y: Math.random() * window.innerHeight,
+  r: Math.random() * 1.5 + 0.3,
+  vx: (Math.random() - 0.5) * 0.3,
+  vy: (Math.random() - 0.5) * 0.3,
+  alpha: Math.random() * 0.5 + 0.1
+}));
+
+function animBg() {
+  bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+  particles.forEach((p, i) => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0) p.x = bgCanvas.width;
+    if (p.x > bgCanvas.width) p.x = 0;
+    if (p.y < 0) p.y = bgCanvas.height;
+    if (p.y > bgCanvas.height) p.y = 0;
+
+    bgCtx.beginPath();
+    bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    bgCtx.fillStyle = `rgba(0,200,255,${p.alpha})`;
+    bgCtx.fill();
+
+    // Connect nearby
+    particles.slice(i+1).forEach(p2 => {
+      const dx = p.x - p2.x, dy = p.y - p2.y;
+      const d = Math.sqrt(dx*dx + dy*dy);
+      if (d < 120) {
+        bgCtx.beginPath();
+        bgCtx.moveTo(p.x, p.y);
+        bgCtx.lineTo(p2.x, p2.y);
+        bgCtx.strokeStyle = `rgba(0,200,255,${0.06 * (1 - d/120)})`;
+        bgCtx.lineWidth = 0.5;
+        bgCtx.stroke();
+      }
+    });
+  });
+  requestAnimationFrame(animBg);
+}
+animBg();
+
+// =============================================
+// HERO BREATHING WAVEFORM
+// =============================================
+const bCanvas = document.getElementById('breath-canvas');
+const bCtx = bCanvas.getContext('2d');
+
+function resizeBCanvas() {
+  bCanvas.width = window.innerWidth;
+  bCanvas.height = 200;
+}
+resizeBCanvas();
+
+let breathPhase = 0;
+function animBreath() {
+  bCtx.clearRect(0, 0, bCanvas.width, bCanvas.height);
+  breathPhase += 0.02;
+
+  const w = bCanvas.width, h = bCanvas.height;
+  const grad = bCtx.createLinearGradient(0, 0, w, 0);
+  grad.addColorStop(0, 'transparent');
+  grad.addColorStop(0.3, 'rgba(0,200,255,0.4)');
+  grad.addColorStop(0.7, 'rgba(0,240,224,0.3)');
+  grad.addColorStop(1, 'transparent');
+
+  bCtx.beginPath();
+  bCtx.moveTo(0, h);
+  for (let x = 0; x <= w; x++) {
+    const t = x / w * Math.PI * 4;
+    const y = h - 60 * Math.sin(t + breathPhase) * Math.sin(t * 0.3 + breathPhase * 0.5) - 30;
+    if (x === 0) bCtx.moveTo(x, y);
+    else bCtx.lineTo(x, y);
+  }
+  bCtx.strokeStyle = grad;
+  bCtx.lineWidth = 1.5;
+  bCtx.stroke();
+
+  // Second wave
+  bCtx.beginPath();
+  for (let x = 0; x <= w; x++) {
+    const t = x / w * Math.PI * 6;
+    const y = h - 30 * Math.sin(t + breathPhase * 1.3) * 0.5 - 15;
+    if (x === 0) bCtx.moveTo(x, y);
+    else bCtx.lineTo(x, y);
+  }
+  bCtx.strokeStyle = 'rgba(0,200,255,0.15)';
+  bCtx.lineWidth = 1;
+  bCtx.stroke();
+
+  requestAnimationFrame(animBreath);
+}
+animBreath();
+
+// =============================================
+// LUNG ANIMATION
+// =============================================
+let lungPhase = 0;
+function animLung() {
+  lungPhase += 0.025;
+  const s = 1 + 0.08 * Math.sin(lungPhase);
+  const svg = document.getElementById('lung-svg');
+  if (svg) {
+    const lungL = document.getElementById('lung-l');
+    const lungR = document.getElementById('lung-r');
+    if (lungL && lungR) {
+      const alpha = 0.06 + 0.08 * Math.sin(lungPhase);
+      lungL.style.fill = `rgba(0,200,255,${alpha})`;
+      lungR.style.fill = `rgba(0,200,255,${alpha})`;
+      svg.style.transform = `scaleX(${s}) scaleY(${1 + 0.06 * Math.sin(lungPhase)})`;
+      svg.style.transformOrigin = 'center';
+    }
+  }
+  requestAnimationFrame(animLung);
+}
+animLung();
+
+// =============================================
+// BIOFEEDBACK INTERACTION
+// =============================================
+const breathBtn = document.getElementById('breath-btn');
+const circleOuter = document.getElementById('circle-outer');
+const circleMid = document.getElementById('circle-mid');
+const circleInner = document.getElementById('circle-inner');
+const breathState = document.getElementById('breath-state');
+const waveCanvas = document.getElementById('wave-canvas');
+const waveCtx = waveCanvas.getContext('2d');
+
+let isHolding = false;
+let holdProgress = 0;
+let wavePhase2 = 0;
+let breathCount = 0;
+let sessionStart = null;
+const waveData = [];
+
+function updateMetrics(prog) {
+  const c = Math.min(Math.floor(65 + prog * 30), 95);
+  const e = Math.min(Math.floor(50 + prog * 45), 96);
+  const r = Math.min(Math.floor(70 + prog * 25), 94);
+  const f = Math.min(Math.floor(40 + prog * 55), 98);
+  document.getElementById('m-consistency').textContent = c + '%';
+  document.getElementById('m-expansion').textContent = e + '%';
+  document.getElementById('m-rhythm').textContent = r + '%';
+  document.getElementById('m-flow').textContent = f + '%';
+  document.getElementById('bar-consistency').style.width = c + '%';
+  document.getElementById('bar-expansion').style.width = e + '%';
+  document.getElementById('bar-rhythm').style.width = r + '%';
+  document.getElementById('bar-flow').style.width = f + '%';
+}
+
+function startHold() {
+  isHolding = true;
+  sessionStart = Date.now();
+  breathBtn.classList.add('active');
+}
+
+function endHold() {
+  isHolding = false;
+  breathBtn.classList.remove('active');
+  breathCount++;
+}
+
+breathBtn.addEventListener('mousedown', startHold);
+breathBtn.addEventListener('touchstart', e => { e.preventDefault(); startHold(); });
+document.addEventListener('mouseup', endHold);
+document.addEventListener('touchend', endHold);
+
+function resizeWave() {
+  waveCanvas.width = waveCanvas.offsetWidth || 400;
+  waveCanvas.height = 80;
+}
+resizeWave();
+window.addEventListener('resize', resizeWave);
+
+function animWave() {
+  waveCtx.clearRect(0, 0, waveCanvas.width, waveCanvas.height);
+
+  if (isHolding) {
+    holdProgress = Math.min(holdProgress + 0.015, 1);
+  } else {
+    holdProgress = Math.max(holdProgress - 0.012, 0);
+  }
+
+  // Update circles
+  const s = 1 + holdProgress * 0.35;
+  circleOuter.style.transform = `scale(${s})`;
+  circleMid.style.transform = `scale(${1 + holdProgress * 0.2})`;
+  circleInner.style.transform = `scale(${1 + holdProgress * 0.4})`;
+
+  // Color shift
+  const hue = isHolding ? `rgba(0,${180 + holdProgress * 60},${220 + holdProgress * 35},0.6)` : 'rgba(0,200,255,0.4)';
+  document.getElementById('circle-inner').style.background = `radial-gradient(circle, ${hue} 0%, rgba(0,200,255,0.05) 100%)`;
+
+  // State label
+  if (holdProgress > 0.05) {
+    breathState.textContent = holdProgress > 0.8 ? 'HOLD' : 'INHALE';
+    updateMetrics(holdProgress);
+  } else {
+    breathState.textContent = breathCount > 0 ? 'EXHALE' : 'READY';
+  }
+
+  // Waveform
+  wavePhase2 += isHolding ? 0.08 : 0.03;
+  const w = waveCanvas.width, h = waveCanvas.height;
+
+  waveData.push(h / 2 - holdProgress * 28 * Math.sin(wavePhase2));
+  if (waveData.length > w) waveData.shift();
+
+  if (waveData.length > 2) {
+    const wg = waveCtx.createLinearGradient(0, 0, w, 0);
+    wg.addColorStop(0, 'transparent');
+    wg.addColorStop(0.5, `rgba(0,200,255,${0.3 + holdProgress * 0.5})`);
+    wg.addColorStop(1, 'rgba(0,200,255,0.1)');
+
+    waveCtx.beginPath();
+    waveData.forEach((y, i) => {
+      if (i === 0) waveCtx.moveTo(i, y);
+      else waveCtx.lineTo(i, y);
+    });
+    waveCtx.strokeStyle = wg;
+    waveCtx.lineWidth = 2;
+    waveCtx.stroke();
+
+    // Fill
+    waveCtx.lineTo(waveData.length - 1, h);
+    waveCtx.lineTo(0, h);
+    waveCtx.fillStyle = `rgba(0,200,255,${0.03 + holdProgress * 0.05})`;
+    waveCtx.fill();
+  }
+
+  // Centerline
+  waveCtx.beginPath();
+  waveCtx.moveTo(0, h/2);
+  waveCtx.lineTo(w, h/2);
+  waveCtx.strokeStyle = 'rgba(0,200,255,0.1)';
+  waveCtx.lineWidth = 0.5;
+  waveCtx.stroke();
+
+  requestAnimationFrame(animWave);
+}
+animWave();
+
+// =============================================
+// NETWORK ECOSYSTEM
+// =============================================
+const netCanvas = document.getElementById('network-canvas');
+const netCtx = netCanvas.getContext('2d');
+
+function resizeNet() {
+  netCanvas.width = netCanvas.offsetWidth;
+  netCanvas.height = 500;
+}
+resizeNet();
+window.addEventListener('resize', resizeNet);
+
+const nodes = [
+  { label: 'Neuro Rehab', x: 0.5, y: 0.5, r: 28, cx: 0, cy: 0 },
+  { label: 'Pulmonary', x: 0.25, y: 0.35, r: 22, cx: 0, cy: 0 },
+  { label: 'Gait Training', x: 0.75, y: 0.3, r: 22, cx: 0, cy: 0 },
+  { label: 'Wearables', x: 0.15, y: 0.65, r: 18, cx: 0, cy: 0 },
+  { label: 'Rehab Robotics', x: 0.82, y: 0.65, r: 20, cx: 0, cy: 0 },
+  { label: 'Tele-Rehab', x: 0.35, y: 0.75, r: 18, cx: 0, cy: 0 },
+  { label: 'AI-Assisted', x: 0.65, y: 0.75, r: 18, cx: 0, cy: 0 },
+  { label: 'Motion Analysis', x: 0.12, y: 0.42, r: 16, cx: 0, cy: 0 },
+  { label: 'Digital Therapy', x: 0.88, y: 0.42, r: 16, cx: 0, cy: 0 },
+  { label: 'Rehab Education', x: 0.5, y: 0.15, r: 16, cx: 0, cy: 0 },
+];
+
+let netPhase = 0;
+let hoverNode = -1;
+
+netCanvas.addEventListener('mousemove', e => {
+  const rect = netCanvas.getBoundingClientRect();
+  const mx = e.clientX - rect.left;
+  const my = e.clientY - rect.top;
+  hoverNode = -1;
+  nodes.forEach((n, i) => {
+    const dx = mx - n.cx, dy = my - n.cy;
+    if (Math.sqrt(dx*dx + dy*dy) < n.r + 10) hoverNode = i;
+  });
+});
+
+netCanvas.addEventListener('mouseleave', () => { hoverNode = -1; });
+
+function animNet() {
+  netCtx.clearRect(0, 0, netCanvas.width, netCanvas.height);
+  netPhase += 0.008;
+
+  const w = netCanvas.width, h = netCanvas.height;
+
+  nodes.forEach((n, i) => {
+    n.cx = n.x * w + Math.sin(netPhase + i * 0.8) * 12;
+    n.cy = n.y * h + Math.cos(netPhase * 0.7 + i * 1.1) * 8;
+  });
+
+  // Edges
+  nodes.forEach((n, i) => {
+    nodes.forEach((n2, j) => {
+      if (j <= i) return;
+      const dx = n.cx - n2.cx, dy = n.cy - n2.cy;
+      const d = Math.sqrt(dx*dx + dy*dy);
+      const maxD = w * 0.38;
+      if (d < maxD) {
+        const a = 0.08 * (1 - d/maxD);
+        const isHover = hoverNode === i || hoverNode === j;
+        netCtx.beginPath();
+        netCtx.moveTo(n.cx, n.cy);
+        netCtx.lineTo(n2.cx, n2.cy);
+        netCtx.strokeStyle = isHover
+          ? `rgba(0,240,224,${a * 4})`
+          : `rgba(0,200,255,${a * 2})`;
+        netCtx.lineWidth = isHover ? 1.5 : 0.8;
+        netCtx.stroke();
+      }
+    });
+  });
+
+  // Nodes
+  nodes.forEach((n, i) => {
+    const isHover = hoverNode === i;
+    const pulse = 1 + 0.06 * Math.sin(netPhase * 2 + i * 1.5);
+
+    // Glow
+    const g = netCtx.createRadialGradient(n.cx, n.cy, 0, n.cx, n.cy, n.r * 2.5);
+    g.addColorStop(0, isHover ? 'rgba(0,240,224,0.15)' : 'rgba(0,200,255,0.08)');
+    g.addColorStop(1, 'transparent');
+    netCtx.beginPath();
+    netCtx.arc(n.cx, n.cy, n.r * 2.5, 0, Math.PI * 2);
+    netCtx.fillStyle = g;
+    netCtx.fill();
+
+    // Circle
+    netCtx.beginPath();
+    netCtx.arc(n.cx, n.cy, n.r * pulse, 0, Math.PI * 2);
+    netCtx.fillStyle = isHover ? 'rgba(0,240,224,0.15)' : 'rgba(0,200,255,0.07)';
+    netCtx.fill();
+    netCtx.strokeStyle = isHover ? 'rgba(0,240,224,0.8)' : `rgba(0,200,255,${0.4 + 0.2 * Math.sin(netPhase + i)})`;
+    netCtx.lineWidth = isHover ? 1.5 : 1;
+    netCtx.stroke();
+
+    // Label
+    netCtx.font = isHover
+      ? `500 ${10}px 'DM Sans', sans-serif`
+      : `300 ${9}px 'DM Sans', sans-serif`;
+    netCtx.fillStyle = isHover ? 'rgba(0,240,224,1)' : 'rgba(140,180,200,0.8)';
+    netCtx.textAlign = 'center';
+    netCtx.textBaseline = 'middle';
+
+    // Wrap label
+    const words = n.label.split(' ');
+    if (words.length > 1) {
+      netCtx.fillText(words[0], n.cx, n.cy - 6);
+      netCtx.fillText(words[1], n.cx, n.cy + 7);
+    } else {
+      netCtx.fillText(n.label, n.cx, n.cy);
+    }
+  });
+
+  requestAnimationFrame(animNet);
+}
+animNet();
+
+// =============================================
+// WORLD CANVAS
+// =============================================
+const worldCanvas = document.getElementById('world-canvas');
+const wCtx = worldCanvas.getContext('2d');
+
+function resizeWorld() {
+  worldCanvas.width = worldCanvas.offsetWidth;
+  worldCanvas.height = 320;
+}
+resizeWorld();
+
+let worldPhase = 0;
+const worldDots = Array.from({length: 40}, () => ({
+  lon: Math.random() * 360 - 180,
+  lat: Math.random() * 140 - 70,
+  pulse: Math.random() * Math.PI * 2,
+  size: Math.random() * 2 + 0.5
+}));
+
+function project(lon, lat, cx, cy, rx, ry) {
+  const x = cx + rx * Math.cos(lat * Math.PI / 180) * Math.sin((lon + worldPhase * 20) * Math.PI / 180);
+  const y = cy - ry * Math.sin(lat * Math.PI / 180);
+  return { x, y, visible: Math.cos(lat * Math.PI / 180) * Math.cos((lon + worldPhase * 20) * Math.PI / 180) > 0 };
+}
+
+function animWorld() {
+  const w = worldCanvas.width, h = worldCanvas.height;
+  wCtx.clearRect(0, 0, w, h);
+  worldPhase += 0.003;
+
+  const cx = w / 2, cy = h / 2;
+  const rx = Math.min(w, h) * 0.38;
+  const ry = rx;
+
+  // Globe outline
+  wCtx.beginPath();
+  wCtx.arc(cx, cy, rx, 0, Math.PI * 2);
+  const bg = wCtx.createRadialGradient(cx - rx * 0.2, cy - ry * 0.2, 0, cx, cy, rx);
+  bg.addColorStop(0, 'rgba(0,40,80,0.6)');
+  bg.addColorStop(1, 'rgba(0,10,20,0.3)');
+  wCtx.fillStyle = bg;
+  wCtx.fill();
+  wCtx.strokeStyle = 'rgba(0,200,255,0.2)';
+  wCtx.lineWidth = 1;
+  wCtx.stroke();
+
+  // Grid lines
+  for (let lat = -60; lat <= 60; lat += 30) {
+    wCtx.beginPath();
+    let first = true;
+    for (let lon = -180; lon <= 180; lon += 5) {
+      const p = project(lon, lat, cx, cy, rx, ry);
+      if (p.visible) {
+        if (first) { wCtx.moveTo(p.x, p.y); first = false; }
+        else wCtx.lineTo(p.x, p.y);
+      } else { first = true; }
+    }
+    wCtx.strokeStyle = 'rgba(0,200,255,0.06)';
+    wCtx.lineWidth = 0.5;
+    wCtx.stroke();
+  }
+
+  for (let lon = -180; lon <= 180; lon += 30) {
+    wCtx.beginPath();
+    let first = true;
+    for (let lat = -80; lat <= 80; lat += 5) {
+      const p = project(lon, lat, cx, cy, rx, ry);
+      if (p.visible) {
+        if (first) { wCtx.moveTo(p.x, p.y); first = false; }
+        else wCtx.lineTo(p.x, p.y);
+      } else { first = true; }
+    }
+    wCtx.strokeStyle = 'rgba(0,200,255,0.06)';
+    wCtx.lineWidth = 0.5;
+    wCtx.stroke();
+  }
+
+  // Data dots
+  worldDots.forEach(d => {
+    const p = project(d.lon, d.lat, cx, cy, rx, ry);
+    if (!p.visible) return;
+    d.pulse += 0.04;
+    const a = 0.5 + 0.5 * Math.sin(d.pulse);
+    wCtx.beginPath();
+    wCtx.arc(p.x, p.y, d.size * (1 + 0.4 * a), 0, Math.PI * 2);
+    wCtx.fillStyle = `rgba(0,200,255,${0.4 + 0.4 * a})`;
+    wCtx.fill();
+  });
+
+  requestAnimationFrame(animWorld);
+}
+animWorld();
+
+// =============================================
+// CINEMATIC CANVAS
+// =============================================
+const cinCanvas = document.getElementById('cin-canvas');
+const cinCtx = cinCanvas.getContext('2d');
+
+function resizeCin() {
+  cinCanvas.width = cinCanvas.offsetWidth;
+  cinCanvas.height = cinCanvas.offsetHeight;
+}
+resizeCin();
+
+const cinParticles = Array.from({length: 60}, () => ({
+  x: Math.random(), y: Math.random(),
+  vx: (Math.random() - 0.5) * 0.002,
+  vy: (Math.random() - 0.5) * 0.002,
+  r: Math.random() * 2 + 0.3,
+  a: Math.random() * 0.4 + 0.05
+}));
+
+let cinPhase = 0;
+function animCin() {
+  const w = cinCanvas.width, h = cinCanvas.height;
+  cinCtx.clearRect(0, 0, w, h);
+  cinPhase += 0.012;
+
+  // Breathing bg
+  const pulse = 0.5 + 0.5 * Math.sin(cinPhase * 0.6);
+  const grad = cinCtx.createRadialGradient(w/2, h/2, 0, w/2, h/2, w * 0.6);
+  grad.addColorStop(0, `rgba(0,40,80,${0.1 + pulse * 0.08})`);
+  grad.addColorStop(0.5, `rgba(0,15,30,${0.05 + pulse * 0.04})`);
+  grad.addColorStop(1, 'transparent');
+  cinCtx.fillStyle = grad;
+  cinCtx.fillRect(0, 0, w, h);
+
+  // Particles
+  cinParticles.forEach(p => {
+    p.x += p.vx; p.y += p.vy;
+    if (p.x < 0 || p.x > 1) p.vx *= -1;
+    if (p.y < 0 || p.y > 1) p.vy *= -1;
+    cinCtx.beginPath();
+    cinCtx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
+    cinCtx.fillStyle = `rgba(0,200,255,${p.a})`;
+    cinCtx.fill();
+  });
+
+  // Breath wave
+  cinCtx.beginPath();
+  for (let x = 0; x <= w; x++) {
+    const t = x / w * Math.PI * 3;
+    const y = h / 2 + 80 * Math.sin(t + cinPhase) * Math.sin(t * 0.4 + cinPhase * 0.8);
+    if (x === 0) cinCtx.moveTo(x, y);
+    else cinCtx.lineTo(x, y);
+  }
+  cinCtx.strokeStyle = `rgba(0,200,255,${0.06 + pulse * 0.06})`;
+  cinCtx.lineWidth = 1.5;
+  cinCtx.stroke();
+
+  requestAnimationFrame(animCin);
+}
+animCin();
+
+// =============================================
+// INTERSECTION OBSERVER
+// =============================================
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) e.target.classList.add('visible');
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+
+reveals.forEach(el => observer.observe(el));
+
+// =============================================
+// RESIZE HANDLING
+// =============================================
+window.addEventListener('resize', () => {
+  resizeBg(); resizeBCanvas(); resizeNet(); resizeWorld();
+  resizeCin(); resizeWave();
+});
+</script>
+</body>
+</html>
